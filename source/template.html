@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><title>Harmonic Studio v2.7 – Offline MIDI &amp; Harmony Workstation</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2348d4b1'/%3E%3Crect x='15' y='22' width='6' height='20' rx='3' fill='%23092822'/%3E%3Crect x='25' y='15' width='6' height='34' rx='3' fill='%23092822'/%3E%3Crect x='34' y='27' width='6' height='15' rx='3' fill='%23092822'/%3E%3Crect x='43' y='19' width='6' height='26' rx='3' fill='%23092822'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0c111b">
+<style>/* CSS */</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><h1>Harmonic<span> Studio v2.7</span></h1><p>Offline · MIDI · Keyboard learning</p></div></div>
+ <div style="display:flex;gap:8px;align-items:center">
+  <button id="welcome-open" class="icon-button" aria-label="Quick start guide" title="Quick start guide" style="font-size:1rem;font-weight:750">?</button>
+  <button id="theme" class="icon-button" aria-label="Switch color theme" title="Switch color theme">◐</button>
+ </div>
+</header>
+<div class="shell">
+ <nav class="nav" aria-label="Main navigation">
+  <button data-tab="construct" class="active"><span class="nav-icon">▦</span> Constructor</button>
+  <button data-tab="scales"><span class="nav-icon">♭</span> Scale explorer</button>
+  <button data-tab="quiz"><span class="nav-icon">◎</span> Practice</button>
+  <button data-tab="midi"><span class="nav-icon">▥</span> Live MIDI</button>
+  <button data-tab="learn"><span class="nav-icon">♧</span> Lessons</button>
+  <button data-tab="voice"><span class="nav-icon">↔</span> Voicing</button>
+  <button data-tab="study"><span class="nav-icon">☆</span> Study list <span id="saved-count" class="count">0</span></button>
+ </nav>
+ <main>
+ <section id="construct" class="page active">
+  <div class="page-head"><div><p class="eyebrow">CHORD CONSTRUCTOR</p><h2>Build any chord.</h2><p class="muted">Hear the voicing, see the fingerings, and explore genre-ready harmonies.</p></div><button class="button secondary" id="save-chord">☆ Save to study list</button></div>
+  <div class="constructor-grid">
+   <article class="panel controls"><h3>Chord settings</h3>
+    <label for="genre-filter">Style / era filter</label><select id="genre-filter"></select>
+    <label for="root">Root note</label><select id="root"></select>
+    <label for="chord">Chord quality</label><select id="chord"></select>
+    <div class="field-row"><div><label for="inversion">Inversion</label><select id="inversion"></select></div><div><label for="octave">Root octave</label><select id="octave"><option>2</option><option selected>3</option><option>4</option></select></div></div>
+    <div class="field-row"><div><label for="voicing">Voicing</label><select id="voicing"><option value="stacked">Stacked extensions</option><option value="compact">Close / compact</option></select></div><div><label for="fingering">Fingering</label><select id="fingering"><option value="off">Off</option><option value="RH" selected>Right hand (RH)</option><option value="LH">Left hand (LH)</option></select></div></div>
+    <div class="field-row"><div><label for="spelling">Key labels</label><select id="spelling"><option value="auto">Automatic</option><option value="sharp">Prefer sharps</option><option value="flat">Prefer flats</option></select></div><div><label for="labels">Keyboard</label><select id="labels"><option value="all">All keys</option><option value="active">Chord notes</option><option value="none">No labels</option></select></div></div>
+    <button class="button secondary full" id="reset-chord">Reset settings</button>
+   </article>
+   <article class="panel chord-panel">
+    <div class="chord-head"><div><p class="eyebrow" id="family">TRIADS</p><h3 id="chord-name"></h3><p id="chord-desc" class="muted"></p></div><div class="symbol" id="chord-symbol"></div></div>
+    <div class="audio-bar">
+      <button class="button primary" id="play-chord">▶ Play chord</button>
+      <button class="button secondary" id="play-arp">♫ Arpeggiate</button>
+      <button class="button secondary" id="stop-audio">■ Stop all</button>
+    </div>
+    <div class="playback-options">
+      <label><input type="checkbox" id="select-mode"> Select notes instead of holding (mouse-friendly)</label>
+      <button class="button secondary" id="play-selected" hidden disabled>▶ Play selected</button>
+      <button class="button secondary" id="clear-selected" hidden disabled>Clear</button>
+    </div>
+    <p class="hint" style="margin-top:0;margin-bottom:10px">Touchscreen: hold or slide multiple fingers across the keys. PC keyboard: A W S E D F T G Y H U J K (C to C). Or select notes and audition them together.</p>
+    <div class="keyboard-wrap"><div id="main-keyboard" class="keyboard playable"></div></div>
+    <div class="keyboard-navigation"><button class="button secondary" data-scroll-keyboard="main-keyboard" data-dir="-1">← Lower keys</button><button class="button secondary" data-scroll-keyboard="main-keyboard" data-dir="1">Higher keys →</button></div>
+    <p id="keyboard-status" class="note-status" role="status" aria-live="polite"></p>
+    <div class="legend"><span><i class="dot root"></i> Root</span><span><i class="dot note"></i> Chord tone</span><span><i class="dot bass"></i> Bass outline</span><span>Hold keys together, or select notes</span></div>
+    <div class="divider"></div>
+    <div class="theory-head"><h3>Chord anatomy</h3><span id="bass-label" class="muted"></span></div>
+    <div id="note-cards" class="note-cards"></div>
+    <div class="formula"><div><span>Semitone formula</span><strong id="formula"></strong></div><div><span>Degrees</span><strong id="degrees"></strong></div><div><span>Guide tones (3 &amp; 7)</span><strong id="guide-tones"></strong></div></div>
+    <div class="tip-box" id="producer-tip" hidden></div>
+    <p class="hint" id="voicing-notice"></p>
+   </article>
+  </div>
+  <article class="panel related"><div><h3>Practice the shape</h3><p class="muted">Name the chord, listen to it, play each highlighted note, then play the notes together on your instrument. Change the inversion and repeat.</p></div><div class="action-row"><button class="button secondary" id="midi-target-from-chord">Practice this chord on MIDI</button><button class="button primary" id="practice-this">Quiz this chord family →</button></div></article>
+ </section>
+ <section id="scales" class="page">
+  <div class="page-head"><div><p class="eyebrow">SCALE EXPLORER</p><h2>Find chords in a key.</h2><p class="muted">See the notes and diatonic harmonies that belong to a scale.</p></div></div>
+  <article class="panel"><div class="scale-controls"><div><label for="scale-root">Key</label><select id="scale-root"></select></div><div><label for="scale-kind">Scale</label><select id="scale-kind"></select></div><div><label for="scale-stack">Harmony</label><select id="scale-stack"><option value="3">Triads</option><option value="4">Seventh chords</option></select></div></div>
+  <div class="scale-title"><h3 id="scale-title"></h3><p id="scale-steps" class="muted"></p></div><div id="scale-notes" class="note-cards"></div>
+  <div class="keyboard-wrap"><div id="scale-keyboard" class="keyboard playable"></div></div><div class="keyboard-navigation"><button class="button secondary" data-scroll-keyboard="scale-keyboard" data-dir="-1">← Lower keys</button><button class="button secondary" data-scroll-keyboard="scale-keyboard" data-dir="1">Higher keys →</button></div><p class="hint">Highlighted keys are members of the selected scale. Hold several keys at once to practice intervals or chords.</p></article>
+  <article class="panel"><div class="theory-head"><h3>Diatonic chord map</h3><span class="muted">Select a chord to inspect it</span></div><div id="scale-chords" class="scale-chords"></div><p class="hint">These are untimed harmony references, not prescribed progressions. Chromatic and borrowed chords are also possible.</p></article>
+ </section>
+ <section id="quiz" class="page">
+  <div class="page-head"><div><p class="eyebrow">ACTIVE RECALL</p><h2>Practice harmonic recognition.</h2><p class="muted">Identify a chord shape or construct it from memory.</p></div></div>
+  <article class="panel quiz-settings"><div><label for="quiz-mode">Exercise</label><select id="quiz-mode"><option value="name">Name the chord</option><option value="build">Build the chord</option><option value="ear">Identify chord by ear</option><option value="interval">Identify interval by ear</option><option value="progression">Identify progression by ear</option></select></div><div><label for="quiz-family">Difficulty</label><select id="quiz-family"><option value="triads">Triads &amp; suspended</option><option value="sevenths">Seventh chords</option><option value="extended">Extended chords</option><option value="all">All chord types</option></select></div><div><label for="quiz-root">Root</label><select id="quiz-root"><option value="random">Random roots</option></select></div><button id="new-question" class="button secondary">New question</button><label class="inline-check" style="grid-column:1/-1;margin:0"><input type="checkbox" id="quiz-weak-spots"> Drill weak spots (&lt;75% accuracy in history)</label></article>
+  <div class="quiz-grid"><article class="panel quiz-main"><p class="eyebrow" id="quiz-kicker">QUESTION</p><h3 id="quiz-prompt"></h3><p id="quiz-instruction" class="muted"></p>
+   <div id="quiz-hear" class="audio-bar" hidden><button class="button primary" id="hear-question">▶ Hear question</button></div><div id="quiz-keyboard-wrap" class="keyboard-wrap"><div id="quiz-keyboard" class="keyboard"></div></div><div id="quiz-options" class="quiz-options"></div><div class="quiz-actions" id="quiz-actions"><button class="button secondary" id="quiz-clear">Clear notes</button><button class="button primary" id="quiz-check">Check answer</button><button class="button secondary" id="quiz-midi-check">Check MIDI performance</button></div>
+   <div id="quiz-feedback" class="feedback" role="status" aria-live="polite">Choose an answer to begin.</div><button id="quiz-next" class="button primary full" disabled>Next question →</button>
+  </article><article class="panel stats"><h3>Session record</h3><div class="stat"><span>Accuracy</span><strong id="accuracy">—</strong></div><div class="stat"><span>Correct answers</span><strong id="correct">0</strong></div><div class="stat"><span>Questions answered</span><strong id="answered">0</strong></div><div class="stat"><span>Current streak</span><strong id="streak">0</strong></div><button class="button secondary full" id="reset-stats">Reset scores</button><p class="hint">Scores are saved locally when your browser permits storage.</p></article></div>
+ </section>
+ <section id="study" class="page">
+  <div class="page-head"><div><p class="eyebrow">PERSONAL STUDY LIBRARY</p><h2>Your practice collection.</h2><p class="muted">Save difficult chords and revisit them on your schedule.</p></div><button class="button secondary" id="export-study">↓ Export notes</button></div>
+  <article class="panel"><div class="theory-head"><h3>Saved chords</h3><span class="muted" id="study-total"></span></div><div id="study-items"></div><div id="empty-study" class="empty"><span>☆</span><h3>No chords saved yet</h3><p>Use the constructor to add chords you want to practice.</p><button class="button primary" id="go-construct">Open constructor</button></div></article>
+  <article class="panel"><h3>Your practice recording</h3><p class="muted">Open a recording you made of yourself naming or playing chords. The file stays on your device and is not uploaded.</p><label class="filepicker" for="recording">Choose an audio file<input id="recording" type="file" accept="audio/*"></label><p id="recording-name" class="hint">No recording selected.</p><audio id="audio" controls preload="metadata" hidden></audio><p id="audio-error" class="hint" role="status"></p></article>
+ </section>
+ <!-- NEW_SECTIONS -->
+ </main>
+ <footer><span>Harmonic Studio · v2.7</span><span id="storage-status">Offline · Private · Web Audio Synthesis</span></footer>
+</div>
+<div id="welcome-modal" class="welcome-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+ <article class="panel welcome-card">
+  <div class="theory-head">
+   <div><p class="eyebrow">HARMONIC STUDIO v2.7</p><h3 id="welcome-title">Welcome — start playing in seconds.</h3></div>
+   <button id="welcome-close" class="icon-button" aria-label="Close welcome dialog">×</button>
+  </div>
+  <div class="welcome-grid">
+   <div class="welcome-tile"><strong>1. Play keys or touch</strong><p class="muted">Use PC keys (A–K), click/drag on the keyboard, or switch to Select mode to audition chords.</p></div>
+   <div class="welcome-tile"><strong>2. Connect Live MIDI</strong><p class="muted">Open Live MIDI → Controller, choose your musical MIDI port, and disable chord/scale assist for drills.</p></div>
+   <div class="welcome-tile"><strong>3. Loop &amp; export</strong><p class="muted">Build 4–8 bar progressions, auto voice-lead, save custom loops, and export .mid straight to your DAW.</p></div>
+  </div>
+  <div class="action-row" style="margin-top:16px">
+   <button id="welcome-demo" class="button primary">▶ Try Lovers Rock Demo (FM E-Piano)</button>
+   <button id="welcome-dismiss" class="button secondary">Got it, let's build</button>
+  </div>
+ </article>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>/* JS */</script>
+<script>
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

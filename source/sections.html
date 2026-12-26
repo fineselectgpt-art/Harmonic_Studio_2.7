@@ -1,0 +1,122 @@
+<section id="midi" class="page">
+ <article id="performance-workspace" class="performance-workspace">
+ <header class="performance-head"><div class="performance-title"><h2>Live MIDI</h2><span id="midi-status" class="status-pill" role="status">Not connected</span></div><div class="performance-actions"><button id="midi-panic" class="button secondary" title="Release all local MIDI and touch voices">All notes off</button><button id="perf-focus" class="button secondary" aria-pressed="false">Focus</button><button id="perf-fullscreen" class="button secondary" aria-pressed="false">⛶ Fullscreen</button><button id="perf-exit" class="button secondary" hidden>Exit focus</button></div></header>
+ <div class="performance-tools" role="group" aria-label="Performance tools">
+  <button class="button secondary" id="tool-btn-controller" aria-expanded="false">Controller</button><button class="button secondary" id="tool-btn-instructor" aria-expanded="false">Instructor</button><button class="button secondary" id="tool-btn-recording" aria-expanded="false">Recordings</button><button class="button secondary" id="tool-btn-audio" aria-expanded="false">Audio</button><button class="button secondary" id="tool-btn-keyboard" aria-expanded="false">Keyboard</button><button class="button secondary" id="tool-btn-diagnostics" aria-expanded="false">Diagnostics</button><button class="button secondary" id="tool-btn-progression" aria-expanded="false">Progression</button>
+ </div>
+ <div id="performance-main" class="performance-main">
+  <div class="performance-readouts">
+   <div class="harmony-readout"><span class="readout-label">Detected harmony</span><strong id="detected-chord" class="detected-title" tabindex="0" aria-label="Detected chord interpretations">—</strong><span id="detected-desc" class="muted" tabindex="0">Play several notes together.</span></div>
+   <div class="performance-stat"><span class="readout-label">Lowest note</span><strong id="midi-bass">—</strong></div>
+   <div class="performance-stat"><span class="readout-label">Notes</span><strong id="midi-count">0 sounding</strong></div>
+   <div class="performance-stat"><span class="readout-label">Velocity</span><strong id="live-velocity">—</strong><meter id="velocity-meter" min="0" max="127" value="0"></meter></div>
+  </div>
+  <div class="performance-toolbar">
+   <button class="button secondary" id="live-down">− Octave</button><button class="button secondary" id="live-up">+ Octave</button>
+   <label class="toolbar-select" for="live-size">Keys <select id="live-size"><option value="25">25</option><option value="37">37</option><option value="49" selected>49</option><option value="61">61</option><option value="76">76</option><option value="88">88</option></select></label>
+   <label class="toolbar-select" for="live-layout">View <select id="live-layout"><option value="fit">Fit all</option><option value="scroll">Large / scroll</option></select></label>
+   <button id="live-scroll-left" class="button secondary" hidden aria-label="Scroll keyboard left">◀</button><button id="live-scroll-right" class="button secondary" hidden aria-label="Scroll keyboard right">▶</button>
+   <span id="live-range" class="status-pill">C2 – C6</span>
+   <button class="button secondary" id="live-sustain" aria-pressed="false">Sustain off</button>
+   <div class="record-controls"><button class="button secondary" id="midi-record">● Record</button><button class="button secondary" id="midi-stop" disabled>■ Stop</button><span id="record-indicator" class="status-pill" hidden>Idle</span></div>
+  </div>
+  <div class="keyboard-wrap performance-keyboard-wrap" id="live-keyboard-wrap"><div id="live-keyboard" class="keyboard playable"></div></div>
+  <p id="outside-range" class="range-warning" tabindex="0"></p>
+  <div id="compact-target" class="compact-target" hidden><strong id="compact-target-name">—</strong><span id="compact-target-result">—</span><button id="compact-grade" class="button secondary">Check grip</button></div>
+  <div class="performance-foot"><div id="midi-notes" class="note-cards" tabindex="0" aria-label="Sounding notes; scroll horizontally for more"></div><span id="last-gesture" class="hint" tabindex="0">Last captured grip: —</span></div>
+ </div>
+ <div class="performance-panels">
+  <article class="panel tool-pane" id="tool-controller" hidden><h3>Controller connection</h3>  <div class="config-grid">
+   <div><label for="midi-profile">Device profile</label><select id="midi-profile"><option value="flkey">FLkey 49</option><option value="mpkmini">Akai MPK Mini (25)</option><option value="mpkplus">Akai MPK Mini Plus (37)</option><option value="launchkey">Novation Launchkey</option><option value="arturia">Arturia KeyLab / MiniLab</option><option value="piano">Digital piano (88)</option><option value="mpc">MPC Live III</option><option value="generic">Generic MIDI</option></select></div>
+   <div><label for="midi-port">MIDI input port</label><select id="midi-port" disabled><option value="">Connect to scan</option></select></div>
+   <div><label for="midi-channel">Input channel</label><select id="midi-channel"></select></div>
+  </div>
+  <div class="action-row"><button id="midi-connect" class="button primary">Connect MIDI</button><button id="midi-disconnect" class="button secondary" disabled>Disconnect / stop recording</button><label class="inline-check"><input type="checkbox" id="midi-monitor" checked> Local sound</label></div>
+  <p id="midi-detail" class="hint">Connect your FLkey USB MIDI port, not its dedicated DAW-control port. Disable hardware chord/scale assist during unaided tests. Browser permission is required.</p>
+  <p id="device-hint" class="hint"></p>
+<div class="action-row"><button id="range-learn" class="button secondary">Learn keyboard range</button><span id="range-learn-status" class="hint">Optional: press lowest and highest physical keys.</span></div>
+   <div id="pad-lab" hidden><div class="theory-head"><h3>16-pad monitor</h3><button class="button secondary" id="pad-learn">Learn pad assignments</button></div><div id="pad-grid" class="pad-grid"></div><p class="hint" id="pad-status">Press pads in numerical order to learn the note mapping.</p></div>
+  </article>
+  <article class="panel tool-pane" id="tool-instructor" hidden>   <h3>Instructor challenge</h3>
+   <p class="muted">Take the current constructor chord as your target. Play it, then check the widest simultaneously held grip.</p>
+   <div class="target-box"><p class="eyebrow">TARGET</p><h3 id="target-name">C major</h3><p class="muted" id="target-notes"></p></div>
+   <label class="inline-check"><input type="checkbox" id="target-hide"> Hide target notes</label>
+   <label class="inline-check"><input type="checkbox" id="target-bass" checked> Require the selected inversion's bass note</label>
+   <label class="inline-check"><input type="checkbox" id="target-register"> Require exact pitches / octaves</label>
+   <div class="action-row"><button class="button secondary" id="target-use">Use constructor</button><button class="button secondary" id="target-open">Open target</button><button class="button primary" id="target-start">Start attempt</button><button class="button secondary" id="target-grade">Check grip</button></div>
+   <div id="target-result" class="feedback" role="status">Start a new attempt, then play the chord.</div>
+   <div class="metrics"><div><span>Response</span><strong id="target-time">—</strong></div><div><span>Onset spread</span><strong id="target-spread">—</strong></div><div><span>Velocity range</span><strong id="target-velocity">—</strong></div></div>
+   <p class="hint">Finger choice is not transmitted by MIDI. Scores evaluate notes, optionally bass and register, not technique.</p>
+
+  </article>
+  <article class="panel tool-pane" id="tool-recording" hidden><div class="theory-head"><h3>Record your own MIDI performance</h3><span class="status-pill" id="record-status">Idle</span></div><div class="action-row"><button class="button secondary" id="midi-export" disabled>↓ Export .mid</button><button class="button secondary" id="midi-discard" disabled>Discard</button></div><p class="hint" id="midi-record-detail">Records new incoming note, sustain and supported channel events, not built-in examples. Connect an input first. Export before refreshing.</p></article>
+
+  <article class="panel tool-pane" id="tool-audio" hidden><h3>Audio engine</h3><div class="config-grid">
+   <div><label for="audio-mode">Response preset</label><select id="audio-mode"><option value="performance">Performance</option><option value="balanced">Balanced</option><option value="custom">Custom</option></select></div>
+   <div><label for="audio-patch">Synth patch</label><select id="audio-patch"><option value="classic">Classic Educational Synth</option><option value="epiano">FM Electric Piano / Tine</option><option value="pad">Warm Neo-Soul Pad</option></select></div>
+   <div><label for="audio-volume">Master volume <span id="volume-value">72%</span></label><input type="range" id="audio-volume" min="0" max="100" value="72"></div>
+   <div><label for="audio-reverb">Room reverb <span id="reverb-value">18%</span></label><input type="range" id="audio-reverb" min="0" max="60" value="18"></div>
+   <div><label for="audio-attack">Attack <span id="attack-value">5 ms</span></label><input type="range" id="audio-attack" min="3" max="25" value="5"></div>
+   <div><label for="audio-release">Release <span id="release-value">45 ms</span></label><input type="range" id="audio-release" min="15" max="220" value="45"></div>
+   <div><label class="inline-check"><input type="checkbox" id="audio-compressor"> Compressor (adds latency)</label></div>
+  </div><p class="hint">Bounded 32-voice reusable synth pool with selectable timbres and procedural stereo room reverb. Performance mode favors quick articulation; Balanced uses longer fades. A soft safety stage remains active in both modes. No audio settings affect MIDI event timing.</p></article>
+  <article class="panel tool-pane" id="tool-keyboard" hidden><h3>Keyboard and recognition</h3>
+   <div class="config-grid"><div><label for="live-highlight">Pressed key color</label><select id="live-highlight"><option value="blue">Electric blue</option><option value="cyan">Cyan</option><option value="amber">Amber</option></select></div>
+   <div><label for="live-stability">Recognition window</label><select id="live-stability"><option value="0">Raw / instant</option><option value="40">40 ms / fast</option><option value="75" selected>75 ms / balanced</option><option value="120">120 ms / relaxed</option><option value="200">200 ms / slow rolls</option></select></div>
+   <div><label for="live-labels">Labels</label><select id="live-labels"><option value="all">All notes</option><option value="octaves">Octave C only</option><option value="none">None</option></select></div></div>
+   <div class="action-row"><label class="inline-check"><input type="checkbox" id="live-follow" checked> Follow played notes</label><label class="inline-check"><input type="checkbox" id="live-flats"> Flat labels</label><label class="inline-check"><input type="checkbox" id="live-target-highlight"> Show target outline</label></div>
+   <p class="hint">Blue fill = held, purple fill = sustained, dashed amber outline = optional target. Fit mode displays every selected key; Large mode provides scrolling. Keyboard range changes never filter incoming MIDI. Slide fingers across the keys for continuous rolls; use octave buttons to reposition.</p>
+  </article>
+  <article class="panel tool-pane" id="tool-diagnostics" hidden><div class="theory-head"><h3>Performance diagnostics</h3><button id="diag-refresh" class="button secondary">Refresh</button></div>
+   <div class="metrics diagnostic-grid"><div><span>Audio state</span><strong id="diag-state">Not started</strong></div><div><span>Base latency estimate</span><strong id="diag-base">—</strong></div><div><span>Output latency estimate</span><strong id="diag-output">—</strong></div><div><span>Sample rate</span><strong id="diag-rate">—</strong></div><div><span>Active / pool voices</span><strong id="diag-voices">0 / 0</strong></div><div><span>Peak voices / steals</span><strong id="diag-peak">0 / 0</strong></div><div><span>Incoming MIDI events</span><strong id="diag-events">0</strong></div><div><span>Last event</span><strong id="diag-last">—</strong></div></div>
+   <p class="hint" id="diag-error" role="status">No audio errors reported.</p><p class="hint">Browser estimates are not measured finger-to-speaker latency; this application cannot directly measure hardware buffers or audio underruns. Local sound off allows DAW monitoring if the driver supports shared MIDI input.</p>
+  </article>
+    <article class="panel tool-pane" id="tool-progression" hidden>
+   <div class="theory-head"><h3>Progression &amp; groove sequencer</h3><span class="status-pill" id="prog-status">Stopped</span></div>
+   <div class="config-grid">
+    <div><label for="prog-preset">Starter progression</label><select id="prog-preset"><option value="lovers">Lovers Rock (Am7 – G6 – Fmaj7 – E7)</option><option value="reggae">Roots Reggae (Am – G – F – G)</option><option value="neosoul">Neo-Soul (Dm9 – G13 – Cmaj9 – A7alt)</option><option value="boombap">Boom-Bap (Em7 – Am7 – Dm7 – G7)</option></select></div>
+    <div><label for="prog-groove">Groove feel</label><select id="prog-groove"><option value="reggae">Reggae skank (off-beats)</option><option value="lovers">Lovers Rock / Neo-Soul</option><option value="boombap">Boom-Bap pocket (swung)</option><option value="whole">Whole-note hold (4 beats)</option></select></div>
+    <div><label for="prog-bpm">Tempo <span id="prog-bpm-val">84 BPM</span></label><input type="range" id="prog-bpm" min="55" max="150" value="84"></div>
+   </div>
+   <div id="prog-slots" class="note-cards" style="margin:12px 0"></div>
+   <div class="action-row">
+    <button class="button primary" id="prog-play">▶ Play loop</button>
+    <button class="button secondary" id="prog-stop" disabled>■ Stop</button>
+    <button class="button secondary" id="prog-add">+ Add constructor chord</button>
+    <button class="button secondary" id="prog-voicelead">Auto voice-lead</button>
+    <button class="button secondary" id="prog-export">↓ Export progression .mid</button>
+   </div>
+   <div class="action-row">
+    <input id="prog-save-name" type="text" placeholder="Name this loop (e.g. Midnight Skank)" maxlength="40" style="flex:1 1 200px;min-height:38px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+    <button class="button secondary" id="prog-save">☆ Save loop</button>
+    <button class="button secondary" id="prog-delete" disabled>Delete saved</button>
+   </div>
+   <label class="inline-check"><input type="checkbox" id="prog-follow-target" checked> Sync active bar to Instructor target &amp; key outline</label>
+   <p class="hint">Click a bar slot to inspect it in Constructor, or press Play loop to practice voicings in time with Web Audio groove synthesis.</p>
+  </article>
+
+ </div>
+ <p id="fullscreen-message" class="hint" role="status"></p>
+ </article>
+</section>
+<section id="learn" class="page">
+ <div class="page-head"><div><p class="eyebrow">GUIDED CURRICULUM</p><h2>Learn harmony in context.</h2><p class="muted">Reggae and lovers rock core curriculum, plus starter pathways for your other production styles.</p></div></div>
+ <div class="live-grid">
+  <article class="panel"><label for="course-select">Learning pathway</label><select id="course-select"></select><p id="course-progress" class="hint"></p><div id="lesson-list" class="lesson-list"></div></article>
+  <article class="panel"><div class="theory-head"><h3 id="lesson-title"></h3><span id="lesson-state" class="status-pill"></span></div><p id="lesson-body" class="lesson-text"></p><div id="lesson-items" class="lesson-items"></div><div id="lesson-examples" class="lesson-examples"></div><div class="action-row"><button id="lesson-quiz" class="button secondary">Open practice</button><button id="lesson-complete" class="button primary">Mark complete</button></div><p class="hint">Chord patterns are general untimed theory references; not transcriptions or rankings of specific recordings. Completion is self-reported.</p></article>
+ </div>
+</section>
+<section id="voice" class="page">
+ <div class="page-head"><div><p class="eyebrow">VOICE LEADING</p><h2>Move less, hear more.</h2><p class="muted">Compare two isolated chord voicings and find nearby alternatives. No progression generator.</p></div></div>
+ <div class="live-grid">
+  <article class="panel"><h3>Chord A</h3><div class="config-grid"><div><label for="voice-a-root">Root</label><select id="voice-a-root"></select></div><div><label for="voice-a-type">Quality</label><select id="voice-a-type"></select></div><div><label for="voice-a-inv">Inversion</label><select id="voice-a-inv"></select></div></div><div id="voice-a-notes" class="note-cards"></div><button id="voice-a-play" class="button secondary">▶ Hear chord A</button><button id="voice-a-open" class="button secondary">Open A</button></article>
+  <article class="panel"><h3>Chord B</h3><div class="config-grid"><div><label for="voice-b-root">Root</label><select id="voice-b-root"></select></div><div><label for="voice-b-type">Quality</label><select id="voice-b-type"></select></div><div><label for="voice-b-inv">Inversion</label><select id="voice-b-inv"></select></div></div><div id="voice-b-notes" class="note-cards"></div><button id="voice-b-play" class="button secondary">▶ Hear chord B</button><button id="voice-b-open" class="button secondary">Open B</button></article>
+ </div>
+ <article class="panel"><div class="theory-head"><h3>Voice movement</h3><button class="button primary" id="voice-optimize">Find closest B voicing</button></div><div class="metrics"><div><span>Shared exact pitches</span><strong id="voice-common">—</strong></div><div><span>Estimated movement cost</span><strong id="voice-cost">—</strong></div><div><span>B root octave</span><strong id="voice-oct">3</strong></div></div><div id="voice-rows"></div><p class="hint">Ordered voice alignment minimizes total semitone movement (12-point cost per unmatched voice). Suggested compact inversions are theory comparisons, not guaranteed ergonomic fingerings.</p></article>
+</section>
+
+<template id="study-extra-template">
+ <article class="panel"><div class="theory-head"><h3>MIDI file analyzer</h3></div><p class="muted">Choose a .mid file you already have. Analyze note onsets and chord candidates locally without playing back the file.</p><label class="filepicker" for="midi-import">Open MIDI recording<input id="midi-import" type="file" accept=".mid,.midi,audio/midi"></label><p id="midi-import-summary" class="hint">No file loaded.</p><div id="midi-import-table" class="data-table"></div><p class="hint">Format 0/1 PPQN files, grouped note-onsets within 45 ms (per track/channel). Estimates are not a full transcription or song key identification.</p></article>
+ <article class="panel"><div class="theory-head"><h3>Learning analytics</h3><button class="button secondary" id="export-history">↓ CSV history</button></div><div id="analytics-metrics" class="metrics"></div><div id="analytics-table" class="data-table"></div><p class="hint">Up to 2,000 scored attempts are retained locally. Historical v2 quiz totals may lack individual attempt records.</p></article>
+ <article class="panel"><h3>Portable learning profile</h3><p class="muted">Backup study chords, quiz history, completed lessons and learned pad map. Restoring replaces this app's profile after confirmation.</p><div class="action-row"><button class="button primary" id="export-profile">↓ Export profile JSON</button><label class="filepicker" for="import-profile">Restore profile<input id="import-profile" type="file" accept=".json,application/json"></label></div><p id="profile-status" class="hint" role="status">No cloud account needed. Export before moving the file.</p></article>
+</template>

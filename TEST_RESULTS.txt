@@ -1,0 +1,11 @@
+Layout CSS rules and reserved range markup: present
+Startup: OK
+Chord construction / detection: 23058 combinations
+Polyphony / channels / sustain / grading / voice leading: OK
+MIDI export/import round trip and malformed input: OK
+Mocked hardware input / recording / quiz / curriculum / analytics UI: OK
+25/37/49/61/76/88-key ranges, bounds, learn and fit/scroll: OK
+Two-finger independent rolling, re-entry, cancellation and lost capture: OK
+Audio mock: ramps, bounded pool, stale note-offs, voice reuse, idle trimming: OK
+Focus and tools panel state: OK
+Layout state: fixed range row, retained keyboard nodes, stable note-card identity, full readout tooltips: OK
